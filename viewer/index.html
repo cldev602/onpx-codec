@@ -1,0 +1,73 @@
+<!-- SPDX-License-Identifier: BSD-3-Clause -->
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src blob:; script-src 'unsafe-inline' 'wasm-unsafe-eval'; worker-src blob:; connect-src 'none'">
+<title>ONPX Viewer</title>
+<style>
+*{box-sizing:border-box}body{background:#101923;color:#e9f3fc;font:15px/1.5 system-ui,sans-serif;margin:0 auto;max-width:1750px;padding:16px;word-break:keep-all}header,footer,nav{display:flex;align-items:center;flex-wrap:wrap;gap:8px}header span{margin-right:auto;font-weight:700;font-size:21px;color:#64e9c4}b{color:#e9f3fc;font-size:17px}button,a{padding:10px 15px;border-radius:10px;border:1px solid #3e5266;background:#223347;font:inherit;color:inherit;font-weight:600;cursor:pointer;text-decoration:none}#pick{background:#64e9c4;color:#102331;border-color:transparent}button:hover,a:hover{filter:brightness(1.2)}button:disabled{opacity:.5}main{height:69vh;height:68dvh;min-height:250px;background:#1b2939;border:1px solid #31455b;border-radius:15px;margin:16px 0;overflow:auto;display:flex}main.drag{outline:2px dashed #64e9c4}#blank{margin:auto;text-align:center;padding:16px}h1{font-size:22px;margin:12px 0}p,summary,#meta{color:#a5bcd0}img{margin:auto;flex:none;background:repeating-conic-gradient(#57687a 0% 25%,#415063 25% 50%) 0 0/24px 24px}footer{justify-content:space-between}#meta{font-size:14px;overflow-wrap:anywhere;word-break:break-all}nav button{padding:7px 14px}details{font-size:12px;margin-top:20px}pre{white-space:pre-wrap;overflow-wrap:anywhere}svg{width:56px;height:56px;color:#64e9c4}summary{cursor:pointer}#error{color:#ffc596}
+@media(max-width:550px){body{padding:12px}header span{font-size:18px}header b{display:none}button,a{padding:9px 12px}main{height:62dvh}}
+</style>
+<header><span>ONPX <b>Viewer</b></span><button id="pick">Open file</button><input hidden type="file" id="file"><a hidden id="save">Save PNG</a></header>
+<main id="stage">
+<div id="blank"><svg viewBox="0 0 56 56" fill="none" stroke="currentColor" stroke-width="2.6"><rect x="5" y="7" width="46" height="42" rx="9"/><circle cx="20" cy="21" r="4"/><path d="M6 41l11-9 8 6 11-12 15 15"/></svg>
+<h1>Open an ONPX image</h1><p>Choose a file or drop it here.<br>Decoding runs on this device.</p>
+<button id="sample">Try a sample</button></div><img id="image" alt="Decoded ONPX image" hidden></main>
+<footer><span id="meta" role="status">Offline viewer · __VERSION__</span><nav><button id="fit">Fit</button><button id="minus" aria-label="Zoom out">−</button><button id="one">100%</button><button id="plus" aria-label="Zoom in">+</button></nav></footer>
+<p role="alert" id="error"></p>
+<details><summary>Help and licenses</summary><p>Open trusted ONPX files in Chrome or Edge. Keep the originals. Saved PNGs may include private metadata.</p><pre>NOTICES</pre></details>
+<script>
+const $=id=>document.getElementById(id),stage=$('stage'),img=$('image'),file=$('file'),meta=$('meta'),save=$('save');
+let zoom=1,auto=true,url='',name='',ticket=0,worker;
+const bytes=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+function resize(r){
+ if(!url||!img.naturalWidth)return;
+ auto=r===0;zoom=r===0?Math.min((stage.clientWidth-4)/img.naturalWidth,(stage.clientHeight-4)/img.naturalHeight):Math.max(.01,Math.min(16,r));
+ img.style.width=(zoom*img.naturalWidth)+'px';img.style.height=(zoom*img.naturalHeight)+'px';img.style.imageRendering=zoom>=2?'pixelated':'auto';
+ meta.textContent=name+' · '+img.naturalWidth+' × '+img.naturalHeight+' · '+Math.round(zoom*100)+'%';
+}
+function fail(msg){$('error').textContent=msg;meta.textContent='Open failed';$('blank').hidden=false;}
+function restore(wasm,input){
+ const instance=new WebAssembly.Instance(new WebAssembly.Module(wasm),{}).exports;
+ const p=instance.input(input.length);
+ if(!p)throw Error('input');
+ new Uint8Array(instance.memory.buffer,p,input.length).set(input);
+ const size=instance.restore();
+ if(!size)throw Error('format');
+ return new Uint8Array(instance.memory.buffer,instance.output(),size).slice();
+}
+const wasm=bytes('WASM64');
+function openBytes(data,n){
+ const id=++ticket;name=n;
+ if(worker)worker.terminate();
+ if(url)URL.revokeObjectURL(url);
+ url='';img.removeAttribute('src');save.hidden=img.hidden=true;$('blank').hidden=true;
+ $('error').textContent='';meta.textContent='Decoding…';
+ const problem=()=>{if(id===ticket)fail('Cannot decode this file. Check the ONPX format and file integrity.')};
+ const show=buf=>{
+    if(id!==ticket)return;
+    url=URL.createObjectURL(new Blob([buf],{type:'image/png'}));
+    img.onload=()=>{if(id!==ticket)return;img.hidden=save.hidden=false;save.href=url;save.download=name.replace(/\.onpx$/i,'')+'.png';resize(0)};
+    img.onerror=problem;img.src=url;
+ };
+ try{
+    const src=URL.createObjectURL(new Blob([restore.toString(),';onmessage=e=>{try{let b=restore(e.data[0],e.data[1]);postMessage(b,[b.buffer])}catch(x){postMessage(null)}}'],{type:'text/javascript'}));
+    worker=new Worker(src);URL.revokeObjectURL(src);
+    worker.onmessage=e=>{if(id!==ticket)return;worker.terminate();if(e.data)show(e.data);else problem()};
+    worker.onerror=()=>{if(id===ticket)fallback()};worker.postMessage([wasm,data]);
+ }catch(e){fallback()}
+ function fallback(){setTimeout(()=>{try{show(restore(wasm,data))}catch(e){problem()}},10)}
+}
+async function load(f){
+ if(!f)return;
+ if(f.size>128*1024*1024||f.size<19){$('error').textContent='Unsupported file size. Choose an ONPX file up to 128 MiB.';return}
+ const id=++ticket;
+ try{let data=new Uint8Array(await f.arrayBuffer());if(id===ticket)openBytes(data,f.name)}catch(e){$('error').textContent='Cannot read the file.'}
+}
+$('sample').onclick=()=>openBytes(bytes('SAMPLE64'),'sample.onpx');
+$('pick').onclick=()=>file.click();file.onchange=()=>{load(file.files[0]);file.value=''};
+$('fit').onclick=()=>resize(0);$('one').onclick=()=>resize(1);$('plus').onclick=()=>resize(zoom*1.3);$('minus').onclick=()=>resize(zoom/1.3);
+window.onresize=()=>{if(auto)resize(0)};
+window.ondragover=e=>{e.preventDefault();stage.classList.add('drag')};window.ondragleave=()=>stage.classList.remove('drag');
+window.ondrop=e=>{e.preventDefault();stage.classList.remove('drag');load(e.dataTransfer.files[0])};
+if(typeof WebAssembly==='undefined')fail('WebAssembly required. Open this file in Chrome or Edge.');
+</script></html>

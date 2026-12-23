@@ -1,0 +1,4 @@
+ONPX 0.1.0-alpha | Windows x64
+
+See portable.txt for the Standard GPU demo and CPU viewer.
+This software is based in part on the work of the Independent JPEG Group.

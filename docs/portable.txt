@@ -1,0 +1,61 @@
+ONPX 0.1.0-alpha | Windows x64 portable demo
+
+Extract the entire ZIP to a writable folder. Read GPU-TERMS.txt before
+using NVIDIA components. Keep your originals and use trusted files only.
+
+Quick start
+
+  Double-click START.bat to try the sample with an empty input folder.
+  Drag a PNG, WebP, JPG, JPEG or AVIF onto START.bat to compress it.
+  Drag an ONPX file onto START.bat to restore it on the CPU.
+  For a batch, put files directly in input and run a launcher.
+
+Find results in output\run-0001 or the next numbered folder. Each file
+in a batch gets its own subfolder. Existing results are never overwritten.
+
+START.bat runs Standard encoding. To try CPU decoding
+without an NVIDIA GPU, drop sample\reference.onpx onto START.bat.
+
+Requirements
+
+Standard encoding requires an NVIDIA GPU with compute capability
+7.5 or higher and a compatible driver.
+No CUDA Toolkit, developer tools, administrator access or internet required.
+If the sample fails to encode, the demo checks the reference in memory and
+reports the original error. Check the driver and extract the full ZIP.
+
+Encoding checks pixels and supported metadata in memory and writes only
+ONPX. The size report compares complete files. Lossy WebP and JPEG inputs
+are flagged. AVIF may also be lossy. Keep your originals.
+
+ONPX Viewer
+
+  Open ONPX-Viewer.exe on Windows with .NET Framework 4.5 or newer.
+  Keep the matching decoder in its original location. Alternatively, open
+  ONPX-Viewer.html offline in Chrome or Edge and click Try a sample.
+  Drop an ONPX file into either viewer. Use Fit, 100%, + or - to zoom.
+  Choose Save PNG to export. Viewing needs no GPU or internet connection.
+
+Still image input
+
+  PNG        RGB or RGBA, 8 or 16 bits per channel
+  WebP       Lossy or lossless, including transparency
+  JPG/JPEG   8-bit RGB, YCbCr or grayscale, including progressive images
+  AVIF       8, 10 or 12 bits, including transparency. High depths use PNG16.
+
+Keep onpx-import.exe beside onpx.exe. No external codecs are required.
+Animations and CMYK JPEG are unsupported. The maximum is 8,192 pixels per
+side and 16,777,216 pixels total. Non-PNG input files are limited to 256 MiB.
+
+PNG export preserves the imported
+RGB or RGBA samples. Lossy inputs may grow. Decoding cannot restore details
+lost in the original file. AVIF colour conversion may vary across decoders.
+RGB ICC profiles and EXIF are imported. AVIF crop, rotation and mirror are
+applied to pixels and EXIF orientation is reset. PNG text is kept. Other
+metadata, HDR gain maps and the original compressed bytes are not preserved.
+Keep supported metadata within 16 MiB. Check for private data before sharing.
+Use the included decoder for files with metadata (ONPX v4).
+
+This software is based in part on the work of the Independent JPEG Group.
+Keep LICENSE, THIRD_PARTY_NOTICES.md, GPU-TERMS.txt and licenses/ with
+the application. This demo omits codec source.

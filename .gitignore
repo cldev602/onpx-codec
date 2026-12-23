@@ -1,0 +1,15 @@
+/target/
+/cuda/*.obj
+/cuda/*.exp
+/cuda/*.lib
+*.exe
+*.dll
+*.onpx
+*.ag[467]
+*.png
+*.jpg
+*.zip
+.env*
+__pycache__/
+*.py[cod]
+.venv/

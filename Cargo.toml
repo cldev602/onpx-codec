@@ -1,0 +1,25 @@
+[package]
+name = "onpx"
+version = "0.1.0-alpha"
+license = "BSD-3-Clause"
+edition = "2021"
+description = "Experimental lossless RGB/RGBA codec with a pure Rust decoder"
+publish = false
+
+[features]
+default = ["avx2"]
+avx2 = []
+
+[dependencies]
+png = "=0.18.1"
+crc32fast = "=1.5.5"
+flate2 = { version = "=1.1.11", default-features = false, features = ["rust_backend"] }
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+strip = true
+
+[[example]]
+name = "viewer"
+crate-type = ["cdylib"]

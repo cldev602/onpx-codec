@@ -1,0 +1,40 @@
+ONPX portable demo | Third-party runtime terms
+
+Read these terms before using GPU encoding. Keep this file and licenses/
+with the application. This build is for testing trusted local files. No NVIDIA or Microsoft
+endorsement is implied.
+
+ONPX original code is covered by LICENSE (BSD-3-Clause). That license does
+not grant rights to NVIDIA or Microsoft software. See THIRD_PARTY_NOTICES.md
+and licenses/ for additional terms and notices.
+
+NVIDIA CUDA Toolkit 13.1.0
+
+The GPU encoder uses the CUDA runtime linked into bin/onpx-fit.exe
+(cudart_static.lib and device runtime cudadevrt.lib) and app-local cuBLAS
+13.2.0.9 (bin/cublas64_13.dll and bin/cublasLt64_13.dll). NVIDIA and its
+licensors retain their intellectual property rights. The accompanying
+NVIDIA terms and third-party notices are in licenses/NVIDIA/EULA.txt and
+licenses/NVIDIA/LICENSE. See sections 1.1.2, 1.2 and 2 and Attachments A/B.
+
+Use these components only through ONPX on systems with NVIDIA GPUs.
+Do not extract them for standalone use, sublicense them under the ONPX
+license, remove proprietary notices or distribute them separately. Do not
+reverse engineer, decompile or disassemble NVIDIA components or bypass
+protections, except to the extent mandatory law permits. No additional
+rights in the SDK are granted. Respect NVIDIA's license limitations and
+third-party terms. If you do not accept these conditions, do not use the
+bundled NVIDIA components. Any onward distribution must independently
+meet the applicable distribution conditions.
+
+The NVIDIA display driver, SDK tools, compiler and installers are not
+included. Use a driver supplied by NVIDIA for the machine in question.
+https://docs.nvidia.com/cuda/archive/13.1.0/eula/index.html
+
+Microsoft
+
+The Windows executables contain statically linked Microsoft C/C++ runtime
+code compiled with Visual Studio 2022. Microsoft and its licensors retain
+their rights. Use that code only as part of these programs. No standalone
+Microsoft product, redistributable installer or system DLL is supplied.
+https://visualstudio.microsoft.com/license-terms/vs2022-ga-community/
